@@ -10,7 +10,7 @@ is that the user has admin rights.
 import argparse
 import sys
 from datetime import datetime, timedelta
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 import urllib3
 
 from dateutil.parser import parse

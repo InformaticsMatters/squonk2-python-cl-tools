@@ -12,7 +12,7 @@ prior to a major upgrade.
 """
 import argparse
 import sys
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 import urllib3
 
 from squonk2.auth import Auth
