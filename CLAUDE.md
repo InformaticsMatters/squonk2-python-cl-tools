@@ -12,14 +12,18 @@ their own utilities. Most tools require Squonk2 **admin** privileges.
 
 ## Running the tools
 
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
+Dependencies are managed with [uv] via `pyproject.toml` (there is no
+distributable package — `[tool.uv] package = false`). Run tools with `uv run`,
+which creates/updates the `.venv` from `uv.lock` automatically:
 
-./tools/<tool-name>.py <environment> [args...]   # add --help for usage
+```bash
+uv run tools/<tool-name>.py <environment> [args...]   # add --help for usage
 ```
 
-There is a checked-in virtual environment at `venv/` (Python 3.12).
+Use `uv sync` to (re)create the environment explicitly, `uv add <pkg>` /
+`uv remove <pkg>` to change dependencies (both update `uv.lock`). Commit
+`uv.lock`. The pinned interpreter is in `.python-version` (3.12); the client
+requires Python >= 3.11.
 
 Every tool takes an `environment` name as its first positional argument. This
 resolves against the Squonk2 client's **Environments** file (default
@@ -79,3 +83,4 @@ force-added; new example data must likewise be force-added to be tracked.
 them back.
 
 [Squonk2 Python Client]: https://github.com/InformaticsMatters/squonk2-python-client
+[uv]: https://docs.astral.sh/uv

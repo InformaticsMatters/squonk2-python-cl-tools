@@ -1,0 +1,17 @@
+[project]
+name = "squonk2-python-cl-tools"
+version = "0.1.0"
+description = "Command-line tools to help manage and maintain a Squonk2 deployment"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "im-squonk2-client>=7.0.0,<8.0.0",
+    "python-dateutil==2.9.0",
+    "rich==12.6.0",
+    "pyyaml==6.0.3",
+]
+
+# This project is a collection of standalone scripts, not a distributable
+# package, so uv manages the dependencies without building/installing it.
+[tool.uv]
+package = false
