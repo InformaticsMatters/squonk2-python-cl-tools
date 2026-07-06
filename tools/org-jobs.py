@@ -14,7 +14,8 @@ import urllib3
 
 from rich.console import Console
 from squonk2.auth import Auth
-from squonk2.as_api import AsApi, AsApiRv
+from squonk2.api import ApiRv
+from squonk2.as_api import AsApi
 from squonk2.environment import Environment
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -53,18 +54,18 @@ def main(c_args: argparse.Namespace) -> None:
     org_jobs: Dict[str, JobStats] = {}
 
     # First, we start with all the Units in an Organisation
-    u_rv: AsApiRv = AsApi.get_units(token, org_id=args.org)
+    u_rv: ApiRv = AsApi.get_organisation_units(token, org_id=args.org)
     if not u_rv.success:
         console.log(u_rv.msg)
         console.log(f"[bold red]ERROR[/bold red] Failed to get [blue]{args.org}[/blue]")
         sys.exit(1)
     # Then we get all the Products for each Unit
     for unit in u_rv.msg["units"]:
-        p_rv: AsApiRv = AsApi.get_products_for_unit(token, unit_id=unit['id'])
+        p_rv: ApiRv = AsApi.get_products_for_unit(token, unit_id=unit['id'])
         # And then we get the charges for each Product (for each possible billing period)
         for product in p_rv.msg["products"]:
             for pbp in range(0, args.max_pbp - 1, -1):
-                c_rv: AsApiRv = AsApi.get_product_charges(token, product_id=product['product']['id'], pbp=pbp)
+                c_rv: ApiRv = AsApi.get_product_charges(token, product_id=product['product']['id'], pbp=pbp)
                 # iterate through the 'processing_charges' list
                 # to print the collection, Job and Version
                 if "processing_charges" in c_rv.msg:

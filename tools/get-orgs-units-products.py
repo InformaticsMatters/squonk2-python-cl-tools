@@ -56,7 +56,7 @@ def main(c_args: argparse.Namespace) -> None:
         console.log(f'ORG={existing_org_name} / {org_id}')
         unit_names: list[str] = []
         units: dict[str, str] = {}
-        unit_rv: AsApiRv = AsApi.get_units(token, org_id=org_id)
+        unit_rv: AsApiRv = AsApi.get_organisation_units(token, org_id=org_id)
         for unit in unit_rv.msg["units"]:
             unit_names.append(unit["name"])
             units[unit["name"]] = unit["id"]

@@ -79,7 +79,7 @@ def main(c_args: argparse.Namespace, filename: str) -> None:
             console.log(f'{emoji} {org_name} ({owner})')
         # Units?
         if 'units' in org:
-            org_rv: AsApiRv = AsApi.get_units(token, org_id=existing_orgs[org_name])
+            org_rv: AsApiRv = AsApi.get_organisation_units(token, org_id=existing_orgs[org_name])
             existing_unit_names: List[str] = [unit['name'] for unit in org_rv.msg['units']]
             for unit in org['units']:
                 unit_name: str = unit.get('name')
