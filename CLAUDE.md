@@ -47,8 +47,24 @@ current configuration and takes no arguments.
   markers (`:white_check_mark:` success, `:cross_mark:`/`:boom:` failure).
 - SSL warnings are silenced at import via
   `urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)`.
-- No test suite, linter config, or build step exists. The README advertises
-  `black` code style; new code should match it.
+- No linter config or build step exists. The README advertises `black` code
+  style; new code should match it. See *Testing* below for the test suite.
+
+## Testing
+
+A `pytest` suite lives in `tests/`, with `pytest` declared in the `dev`
+dependency group in `pyproject.toml`. Run it with:
+
+```bash
+uv run pytest
+```
+
+Tests cover the pure, side-effect-free helpers within tools. Because tools are
+hyphenated standalone scripts (e.g. `load-er.py`) rather than importable
+modules, tests load them by path via `importlib` — see
+`tests/test_load_er.py`. Extract logic into such helpers so it can be tested
+without live Squonk2 API calls. GitHub Actions runs the suite on every push and
+pull request (`.github/workflows/test.yaml`).
 
 ## Standard tool structure
 
