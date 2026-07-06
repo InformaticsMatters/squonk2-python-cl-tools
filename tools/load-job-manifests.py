@@ -11,7 +11,8 @@ import urllib3
 
 from rich.console import Console
 from squonk2.auth import Auth
-from squonk2.dm_api import DmApi, DmApiRv
+from squonk2.api import ApiRv
+from squonk2.dm_api import DmApi
 from squonk2.environment import Environment
 import yaml
 
@@ -53,7 +54,7 @@ def main(c_args: argparse.Namespace, filename: str) -> None:
         header: str = manifest.get('header')
         params: str = manifest.get('params')
         # Now try and set the rate...
-        jm_rv: DmApiRv = DmApi.put_job_manifest(token, url=url, header=header, params=params)
+        jm_rv: ApiRv = DmApi.put_job_manifest(token, url=url, header=header, params=params)
         if jm_rv.success:
             num_manifests += 1
             emoji = ':white_check_mark:'

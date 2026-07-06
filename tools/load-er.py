@@ -9,7 +9,8 @@ import urllib3
 
 from rich.console import Console
 from squonk2.auth import Auth
-from squonk2.dm_api import DmApi, DmApiRv
+from squonk2.api import ApiRv
+from squonk2.dm_api import DmApi
 from squonk2.environment import Environment
 import yaml
 
@@ -73,7 +74,7 @@ def main(c_args: argparse.Namespace, filename: str) -> None:
                     f' :moneybag:[gold3]{rate_value}[/gold3]')
 
     # Now report all the Jobs that still have no rates
-    er_rv: DmApiRv = DmApi.get_job_exchange_rates(token, only_undefined=True)
+    er_rv: ApiRv = DmApi.get_job_exchange_rates(token, only_undefined=True)
     num_jobs_without_rate: int = 0
     for job in er_rv.msg['exchange_rates']:
         if num_jobs_without_rate == 0:
