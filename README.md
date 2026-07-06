@@ -21,20 +21,19 @@ for multiple installations identified by name.
 
 See the **Environment module** section of the [Squonk2 Python Client].
 
-Using a python 3 virtual environment install the project requirements
-and then run the appropriate tool: -
+The project uses [uv] to manage its dependencies. Install `uv` and then run
+the appropriate tool with `uv run` - the first run automatically creates a
+virtual environment (`.venv`) and installs the dependencies declared in
+`pyproject.toml`: -
 
-    pip install --upgrade pip
-    pip install -r requirements.txt
-
-    ./tools/delete-test-projects.py dls-test
+    uv run tools/delete-test-projects.py dls-test
 
 As a general style any tools that have destructive actions rely on the use of
 a `--do-it` option to prevent any accidental damage. Therefore, to _actually_
 delete Data Manager projects add `--do-it` to the `delete-test-projects`
 command: -
 
-    ./tools/delete-test-projects.py dls-test --do-it
+    uv run tools/delete-test-projects.py dls-test --do-it
 
 All test tools use `argparse` so adding `--help` to the command will
 display the tool's help.
@@ -58,3 +57,4 @@ You should find the following tools in this repository: -
 ---
 
 [Squonk2 Python Client]: https://github.com/InformaticsMatters/squonk2-python-client
+[uv]: https://docs.astral.sh/uv
