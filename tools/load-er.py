@@ -2,9 +2,10 @@
 """Loads Job/Application Exchange Rates from a file.
 """
 import argparse
+from decimal import Decimal
 from pathlib import Path
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Tuple
 import urllib3
 
 from rich.console import Console
@@ -15,6 +16,34 @@ from squonk2.environment import Environment
 import yaml
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+# A rate is uniquely identified by its collection, job and version.
+RateKey = Tuple[str, str, str]
+
+
+def build_rate_map(
+    exchange_rates: List[Dict[str, Any]]
+) -> Dict[RateKey, str]:
+    """Builds a lookup of existing rate values keyed by collection, job
+    and version from the exchange rates returned by the DM API."""
+    return {
+        (rate['collection'], rate['job'], rate['version']): rate['rate']
+        for rate in exchange_rates
+    }
+
+
+def rate_needs_update(
+    existing_rates: Dict[RateKey, str],
+    rate: Dict[str, Any],
+) -> bool:
+    """Returns True if loading the given rate would change the stored
+    value, i.e. there is no existing rate for its collection/job/version
+    or the existing rate differs numerically. '10.00' and '10.0' are
+    treated as equal so an unchanged rate is never reloaded."""
+    key: RateKey = (rate['collection'], rate['job'], rate['version'])
+    if key not in existing_rates:
+        return True
+    return Decimal(str(existing_rates[key])) != Decimal(str(rate['rate']))
 
 
 def main(c_args: argparse.Namespace, filename: str) -> None:
@@ -37,12 +66,22 @@ def main(c_args: argparse.Namespace, filename: str) -> None:
         print("Failed to get token")
         sys.exit(1)
 
+    # Get the rates already defined so we can avoid reloading rates that
+    # would not change (which would create unnecessary extra DB records).
+    existing_rv: ApiRv = DmApi.get_job_exchange_rates(token)
+    if not existing_rv.success:
+        console.log(f'[bold red]ERROR[/bold red] {existing_rv.msg["error"]}')
+        sys.exit(1)
+    existing_rates: Dict[RateKey, str] = build_rate_map(
+        existing_rv.msg['exchange_rates'])
+
     # Just read the list from the chosen file
     file_content: str = Path(filename).read_text(encoding='utf8')
     rates: List[Dict[str, Any]] = yaml.load(file_content, Loader=yaml.FullLoader)
     # Load the rates one at a time (to handle any errors gracefully)
     num_rates: int = 0
     num_rates_failed: int = 0
+    num_rates_unchanged: int = 0
     for rate in rates:
         # A rate must have a collection, job and version
         collection: str = rate.get('collection')
@@ -61,6 +100,14 @@ def main(c_args: argparse.Namespace, filename: str) -> None:
         if not rate_value:
             console.log(':boom: File has a rate without a rate value')
             sys.exit(1)
+        # Skip rates that already match, to avoid creating unnecessary
+        # extra DB records for a value that would not change.
+        if not rate_needs_update(existing_rates, rate):
+            num_rates_unchanged += 1
+            console.log(f':fast_forward: {collection}/{job}/{version}'
+                        f' :moneybag:[gold3]{rate_value}[/gold3]'
+                        ' (unchanged)')
+            continue
         # Now try and set the rate...
         er_rv: DmApiRv = DmApi.set_job_exchange_rates(token, rates=rate)
         if er_rv.success:
@@ -85,17 +132,20 @@ def main(c_args: argparse.Namespace, filename: str) -> None:
     # Summary
     if num_rates:
         console.log(f'Job rates loaded {num_rates}')
+    if num_rates_unchanged:
+        console.log(f'Job rates unchanged {num_rates_unchanged}')
     # Error states
     if num_rates_failed:
         console.log(f'Job rate failures {num_rates_failed}')
     if num_jobs_without_rate:
         console.log(f'Jobs without rates {num_jobs_without_rate}')
-    if not num_rates and not num_rates_failed:
+    if not num_rates and not num_rates_unchanged and not num_rates_failed:
         console.log('Loaded [bold red1]nothing[/bold red1]')
 
-    # Error if nothing was loaded.
-    # Errors or jobs without rates are not considered an error
-    if num_rates == 0:
+    # Error only if nothing was loaded and nothing was already up-to-date.
+    # A file whose rates all match is a successful no-op, not an error.
+    # Errors or jobs without rates are not considered an error.
+    if num_rates == 0 and num_rates_unchanged == 0:
         sys.exit(1)
 
 
